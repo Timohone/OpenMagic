@@ -14,8 +14,8 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 | Start with Windows, tray icon, per-user settings | ✅ |
 | Wired USB and Bluetooth | ✅ (via the trackpad driver below; keyboard is a standard HID device) |
 | High DPI (PerMonitorV2) | ✅ |
-| Battery level and low-battery alerts | 🚧 planned |
-| Fn row (brightness, media, volume) | 🚧 planned, depends on the keyboard model |
+| Trackpad battery level and low-battery alert (via the driver) | ✅ |
+| Fn row (brightness, media, volume) | ✅ handled by Windows |
 | Three-finger drag, haptic strength | 🚧 planned (haptics are available in the driver's control panel) |
 
 ## Requirements

@@ -101,6 +101,13 @@ internal sealed class SettingsWindow : Window
         stack.Children.Add(Heading("Trackpad"));
         stack.Children.Add(Card([.. trackpadRows]));
 
+        var batteryText = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Text = BatteryLabel(BatteryReader.ReadTrackpad()) };
+        stack.Children.Add(Heading("Battery"));
+        stack.Children.Add(Card(
+            Row("Trackpad battery", "Read from the trackpad driver (USB and Bluetooth)", batteryText),
+            Row("Low battery alert", "Show a notification when the trackpad runs low", Combo(_settings.BatteryAlertPercent, v => _settings.BatteryAlertPercent = v,
+                ("Off", 0), ("At 10 %", 10), ("At 20 %", 20), ("At 30 %", 30)))));
+
         stack.Children.Add(Heading("General"));
         stack.Children.Add(Card(
             Row("Start with Windows", "Run quietly in the notification area at sign-in", Toggle(Autostart.IsEnabled(), Autostart.Set, save: false))));
@@ -115,6 +122,8 @@ internal sealed class SettingsWindow : Window
 
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = stack };
     }
+
+    internal static string BatteryLabel(int? level) => level is int v ? $"{v} %" : "Not available";
 
     private static SolidColorBrush Frozen(Color color)
     {
@@ -190,7 +199,7 @@ internal sealed class SettingsWindow : Window
     }
 
     private ComboBox Combo<T>(T current, Action<T> apply, params (string Text, T Value)[] options)
-        where T : struct, Enum
+        where T : struct
     {
         var combo = new ComboBox { MinWidth = 230 };
         foreach (var (text, _) in options)

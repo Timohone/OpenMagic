@@ -104,6 +104,27 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void Battery_alert_fires_once_and_rearms_after_charging()
+    {
+        var alert = new BatteryAlert();
+        Assert.False(alert.ShouldAlert(50, 20));
+        Assert.True(alert.ShouldAlert(19, 20));
+        Assert.False(alert.ShouldAlert(18, 20));
+        Assert.False(alert.ShouldAlert(23, 20));
+        Assert.False(alert.ShouldAlert(60, 20));
+        Assert.True(alert.ShouldAlert(15, 20));
+        Assert.False(alert.ShouldAlert(null, 20));
+        Assert.False(new BatteryAlert().ShouldAlert(5, 0));
+    }
+
+    [Fact]
+    public void Battery_values_above_100_are_rejected()
+    {
+        Assert.Equal(80, BatteryReader.Normalize(80));
+        Assert.Null(BatteryReader.Normalize(255));
+    }
+
+    [Fact]
     public void Invalid_settings_are_sanitized()
     {
         var s = new Settings { Style = (ModifierStyle)99, Layout = (PhysicalLayout)99 }.Sanitized();

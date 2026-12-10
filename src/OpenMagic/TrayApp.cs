@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Threading;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
@@ -10,6 +11,8 @@ internal sealed class TrayApp : IDisposable
     private readonly KeyboardHook _hook;
     private readonly Forms.NotifyIcon _tray;
     private readonly Drawing.Icon _icon = AppIcon.Create(32);
+    private readonly BatteryAlert _alert = new();
+    private readonly DispatcherTimer _timer;
     private SettingsWindow? _window;
 
     public TrayApp(bool showWindow)
@@ -38,9 +41,24 @@ internal sealed class TrayApp : IDisposable
             }
         };
 
+        _timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        _timer.Tick += (_, _) => CheckBattery();
+        _timer.Start();
+        CheckBattery();
+
         if (showWindow)
         {
             ShowSettings();
+        }
+    }
+
+    private void CheckBattery()
+    {
+        int? level = BatteryReader.ReadTrackpad();
+        _tray.Text = level is int v ? $"OpenMagic - Trackpad {v} %" : "OpenMagic";
+        if (_alert.ShouldAlert(level, _settings.BatteryAlertPercent))
+        {
+            _tray.ShowBalloonTip(5000, "Trackpad battery low", $"{level} % left. Time to charge.", Forms.ToolTipIcon.Warning);
         }
     }
 
@@ -58,6 +76,7 @@ internal sealed class TrayApp : IDisposable
 
     public void Dispose()
     {
+        _timer.Stop();
         _hook.Dispose();
         _tray.Visible = false;
         _tray.Dispose();

@@ -26,6 +26,9 @@ public sealed class Settings
     public PhysicalLayout Layout { get; set; } = PhysicalLayout.Iso;
     public OptionLayer OptionLayer { get; set; } = OptionLayer.Off;
 
+    /// <summary>Warn when the trackpad battery falls to this percent. 0 turns the warning off.</summary>
+    public int BatteryAlertPercent { get; set; } = 20;
+
     /// <summary>Returns a copy with every value forced into a valid range.</summary>
     public Settings Sanitized() => new()
     {
@@ -33,6 +36,7 @@ public sealed class Settings
         Style = Enum.IsDefined(Style) ? Style : ModifierStyle.Mac,
         Layout = Enum.IsDefined(Layout) ? Layout : PhysicalLayout.Iso,
         OptionLayer = Enum.IsDefined(OptionLayer) ? OptionLayer : OptionLayer.Off,
+        BatteryAlertPercent = Math.Clamp(BatteryAlertPercent, 0, 50),
     };
 }
 
