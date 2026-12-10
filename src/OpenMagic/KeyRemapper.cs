@@ -1,7 +1,7 @@
 namespace OpenMagic;
 
 /// <summary>A single key transition to inject. <see cref="Scan"/> is used instead of <see cref="Vk"/> when non-zero.</summary>
-internal readonly record struct KeyEvent(ushort Vk, bool Down, bool Extended = false, ushort Scan = 0);
+internal readonly record struct KeyEvent(ushort Vk, bool Down, bool Extended = false, ushort Scan = 0, char Unicode = '\0');
 
 internal readonly record struct KeyInput(ushort Vk, ushort Scan, bool Extended, bool Down);
 
@@ -11,17 +11,21 @@ internal readonly record struct KeyInput(ushort Vk, ushort Scan, bool Extended, 
 /// </summary>
 internal sealed class KeyRemapper(Settings settings)
 {
-    public const ushort VkBack = 0x08, VkTab = 0x09,
+    public const ushort VkBack = 0x08, VkTab = 0x09, VkShift = 0x10,
         VkSpace = 0x20, VkEnd = 0x23, VkHome = 0x24, VkLeft = 0x25, VkUp = 0x26, VkRight = 0x27, VkDown = 0x28,
         VkDelete = 0x2E, VkQ = 0x51, VkS = 0x53, VkLWin = 0x5B, VkRWin = 0x5C, VkF4 = 0x73,
+        VkLShift = 0xA0, VkRShift = 0xA1,
         VkLControl = 0xA2, VkRControl = 0xA3, VkLMenu = 0xA4, VkRMenu = 0xA5;
 
     private const ushort ScanGrave = 0x29, ScanNonUsBackslash = 0x56, ScanFakeCtrlFromAltGr = 0x21D;
 
     private readonly HashSet<ushort> _swallowed = [];
-    private int _cmdHeld;
+    private readonly HashSet<ushort> _cmdKeys = [];
     private bool _leftAltHeld;
+    private bool _shiftHeld;
     private bool _switcherActive;
+
+    private int _cmdHeld => _cmdKeys.Count;
 
     public Settings Settings { get; } = settings;
 
@@ -45,6 +49,11 @@ internal sealed class KeyRemapper(Settings settings)
             return false;
         }
 
+        if (OptionCharacter(key, output))
+        {
+            return true;
+        }
+
         if (Settings.Layout == PhysicalLayout.Iso && SwapIsoKeys(key, output))
         {
             return true;
@@ -58,20 +67,46 @@ internal sealed class KeyRemapper(Settings settings)
         };
     }
 
+    private bool OptionCharacter(KeyInput key, List<KeyEvent> output)
+    {
+        if (!key.Down || key.Extended || !_leftAltHeld || _cmdHeld > 0 || Settings.Style == ModifierStyle.WindowsOrder)
+        {
+            return false;
+        }
+
+        if (!OptionLayerMap.TryGet(Settings.OptionLayer, key.Scan, _shiftHeld, out char value))
+        {
+            return false;
+        }
+
+        output.Add(new KeyEvent(VkLMenu, false));
+        output.Add(new KeyEvent(0, true, Unicode: value));
+        output.Add(new KeyEvent(0, false, Unicode: value));
+        output.Add(new KeyEvent(VkLMenu, true));
+        _swallowed.Add(key.Vk);
+        return true;
+    }
+
     private void TrackModifiers(KeyInput key)
     {
         switch (key.Vk)
         {
             case VkLWin or VkRWin:
-                _cmdHeld = Math.Max(0, _cmdHeld + (key.Down ? 1 : -1));
-                if (key.Down && _cmdHeld > 2)
+                if (key.Down)
                 {
-                    _cmdHeld = 2;
+                    _cmdKeys.Add(key.Vk);
+                }
+                else
+                {
+                    _cmdKeys.Remove(key.Vk);
                 }
 
                 break;
             case VkLMenu:
                 _leftAltHeld = key.Down;
+                break;
+            case VkLShift or VkRShift or VkShift:
+                _shiftHeld = key.Down;
                 break;
         }
     }
@@ -121,10 +156,6 @@ internal sealed class KeyRemapper(Settings settings)
                 return EmitCmd(output, VkLControl, key);
             case VkRWin:
                 return EmitCmd(output, VkRControl, key);
-            case VkLControl:
-                return Emit(output, VkLWin, key);
-            case VkRControl:
-                return Emit(output, VkRWin, key);
         }
 
         if (!key.Down)

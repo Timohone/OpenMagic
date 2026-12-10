@@ -18,6 +18,14 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void Ctrl_is_left_alone_so_the_start_menu_never_opens()
+    {
+        var (map, output) = Create();
+        Assert.False(map.Process(Key(KeyRemapper.VkLControl, true), output));
+        Assert.Empty(output);
+    }
+
+    [Fact]
     public void Disabled_passes_everything_through()
     {
         var map = new KeyRemapper(new Settings { Enabled = false });
@@ -59,6 +67,40 @@ public class KeyRemapperTests
         map.Process(Key(KeyRemapper.VkLWin, true), []);
         map.Process(Key(KeyRemapper.VkLeft, true), []);
         Assert.True(map.Process(Key(KeyRemapper.VkLeft, false), []));
+    }
+
+    [Fact]
+    public void Option_G_types_at_sign_on_swiss_layer()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.GermanSwitzerland, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x47, true, scan: 0x22), output));
+        Assert.Contains(output, e => e.Unicode == '@' && e.Down);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLMenu, true), output[^1]);
+    }
+
+    [Fact]
+    public void Option_Shift_7_types_backslash()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.German, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        map.Process(Key(KeyRemapper.VkLShift, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x37, true, scan: 0x08), output));
+        Assert.Contains(output, e => e.Unicode == '\\');
+    }
+
+    [Fact]
+    public void Key_repeat_of_Cmd_does_not_leave_it_stuck()
+    {
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, false), []);
+        var output = new List<KeyEvent>();
+        Assert.False(map.Process(Key(KeyRemapper.VkLeft, true), output));
     }
 
     [Fact]

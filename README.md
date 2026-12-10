@@ -7,7 +7,7 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 
 | Feature | Status |
 |---|---|
-| Cmd = Ctrl, Ctrl = Win, macOS-style shortcuts (Cmd+Tab, Cmd+Q, Cmd+Space, Cmd+arrows, Option+arrows/backspace) | ✅ |
+| Cmd = Ctrl and macOS-style shortcuts (Cmd+Tab, Cmd+Q, Cmd+Space, Cmd+arrows, Option+arrows/backspace) | ✅ |
 | Windows key order (swap Cmd/Option) | ✅ |
 | Physical layouts: ANSI, ISO (DE, CH, FR, UK, ...), JIS. Language layouts come from Windows itself | ✅ |
 | Trackpad options: natural scrolling, tap to click, two-finger right click, tap and drag, pinch zoom, corner right click | ✅ |
