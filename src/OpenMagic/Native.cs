@@ -1,0 +1,55 @@
+using System.Runtime.InteropServices;
+
+namespace OpenMagic;
+
+internal static partial class Native
+{
+    public const int WhKeyboardLl = 13;
+    public const int WmKeyDown = 0x0100, WmKeyUp = 0x0101, WmSysKeyDown = 0x0104, WmSysKeyUp = 0x0105;
+    public const uint KeyeventfExtendedKey = 0x1, KeyeventfKeyUp = 0x2, KeyeventfScancode = 0x8;
+    public const uint LlkhfExtended = 0x01, LlkhfInjected = 0x10;
+
+    /// <summary>Marker placed in dwExtraInfo so our own injected keys are never processed twice.</summary>
+    public static readonly nuint InjectionMarker = 0x4F4D4147;
+
+    public delegate nint HookProc(int nCode, nint wParam, nint lParam);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KbdLlHookStruct
+    {
+        public uint VkCode, ScanCode, Flags, Time;
+        public nuint ExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Input
+    {
+        public uint Type;
+        public KeybdInput Ki;
+        public long Padding;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct KeybdInput
+    {
+        public ushort Vk, Scan;
+        public uint Flags, Time;
+        public nuint ExtraInfo;
+    }
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial nint SetWindowsHookExW(int idHook, HookProc lpfn, nint hMod, uint dwThreadId);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool UnhookWindowsHookEx(nint hhk);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint CallNextHookEx(nint hhk, int nCode, nint wParam, nint lParam);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial uint SendInput(uint nInputs, [In] Input[] pInputs, int cbSize);
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint GetModuleHandleW(string? lpModuleName);
+}

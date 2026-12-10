@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test -c Release
+      - name: Publish
+        shell: pwsh
+        run: |
+          foreach ($rid in 'win-arm64','win-x64','win-x86') {
+            dotnet publish src/OpenMagic -c Release -r $rid --self-contained false -p:PublishSingleFile=true -o "out/$rid"
+            Compress-Archive "out/$rid/OpenMagic.exe" "OpenMagic-$rid.zip"
+          }
+          Get-FileHash OpenMagic-*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: OpenMagic-*.zip
+      - name: Create release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" OpenMagic-*.zip SHA256SUMS.txt --generate-notes
