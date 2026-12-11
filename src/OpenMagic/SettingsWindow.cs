@@ -86,7 +86,9 @@ internal sealed class SettingsWindow : Window
             Row("Option key characters", "Type @ [ ] { } | \\ ~ with Option like on a Mac", Combo(_settings.OptionLayer, v => _settings.OptionLayer = v,
                 ("Off", OptionLayer.Off),
                 ("German (Switzerland)", OptionLayer.GermanSwitzerland),
-                ("German (Germany)", OptionLayer.German)))));
+                ("German (Germany)", OptionLayer.German),
+                ("French", OptionLayer.French),
+                ("Spanish", OptionLayer.Spanish)))));
 
         var trackpadRows = new List<FrameworkElement>
         {

@@ -46,4 +46,6 @@ public enum OptionLayer
     Off,
     GermanSwitzerland,
     German,
+    French,
+    Spanish,
 }

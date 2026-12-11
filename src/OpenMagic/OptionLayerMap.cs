@@ -26,6 +26,11 @@ internal static class OptionLayerMap
             return false;
         }
 
+        if (layer is OptionLayer.French or OptionLayer.Spanish)
+        {
+            return TryGetRomance(layer, scan, shift, out value);
+        }
+
         if (Common.TryGetValue((scan, shift), out value))
         {
             return true;
@@ -41,6 +46,31 @@ internal static class OptionLayerMap
             (OptionLayer.GermanSwitzerland, KeyG) => '@',
             (OptionLayer.GermanSwitzerland, Key3) => '#',
             (OptionLayer.German, KeyL) => '@',
+            _ => '\0',
+        };
+        return value != '\0';
+    }
+
+    private static bool TryGetRomance(OptionLayer layer, ushort scan, bool shift, out char value)
+    {
+        value = (layer, scan, shift) switch
+        {
+            (OptionLayer.French, 0x06, false) => '{',
+            (OptionLayer.French, 0x06, true) => '[',
+            (OptionLayer.French, 0x0C, false) => '}',
+            (OptionLayer.French, 0x0C, true) => ']',
+            (OptionLayer.French, 0x0B, false) => '@',
+            (OptionLayer.French, Key3, false) => '#',
+            (OptionLayer.French, KeyL, true) => '|',
+            (OptionLayer.Spanish, 0x03, false) => '@',
+            (OptionLayer.Spanish, Key3, false) => '#',
+            (OptionLayer.Spanish, 0x02, false) => '|',
+            (OptionLayer.Spanish, 0x29, false) => '\\',
+            (OptionLayer.Spanish, 0x1A, false) => '[',
+            (OptionLayer.Spanish, 0x1B, false) => ']',
+            (OptionLayer.Spanish, 0x1A, true) => '{',
+            (OptionLayer.Spanish, 0x1B, true) => '}',
+            (_, KeyE, false) => '€',
             _ => '\0',
         };
         return value != '\0';

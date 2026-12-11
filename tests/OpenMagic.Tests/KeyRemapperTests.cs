@@ -81,6 +81,16 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void Option_2_types_at_sign_on_spanish_layer()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.Spanish, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x32, true, scan: 0x03), output));
+        Assert.Contains(output, e => e.Unicode == '@' && e.Down);
+    }
+
+    [Fact]
     public void Option_Shift_7_types_backslash()
     {
         var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.German, Layout = PhysicalLayout.Ansi });
