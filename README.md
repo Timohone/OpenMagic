@@ -15,8 +15,12 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 | Wired USB and Bluetooth | ✅ (via the trackpad driver below; keyboard is a standard HID device) |
 | High DPI (PerMonitorV2) | ✅ |
 | Trackpad battery level and low-battery alert (via the driver) | ✅ |
-| Fn row (brightness, media, volume) | ✅ handled by Windows |
-| Three-finger drag, haptic strength | 🚧 planned (haptics are available in the driver's control panel) |
+| F7–F12 as media keys (previous, play, next, mute, volume) and F1/F2 monitor brightness via DDC/CI | ✅ (toggle in settings; Fn is not visible to Windows over USB) |
+| Option key characters: German (CH/DE) | ✅ |
+| Option key characters: French, Spanish, Italian | 🧪 experimental, unverified on real hardware (@ # keys of French/Italian not covered) |
+| Three-finger window drag | ❌ not planned (swipe gestures come from the driver) |
+| Keyboard battery | ❌ not exposed by the driver |
+| Code signing | ❌ releases are unsigned; verify with the attestation instead, SmartScreen may warn |
 
 ## Requirements
 

@@ -29,6 +29,8 @@ internal sealed class KeyRemapper(Settings settings)
 
     public Settings Settings { get; } = settings;
 
+    public Action<int>? OnBrightness { get; set; }
+
     /// <summary>Processes one physical key event. Returns true if the original must be swallowed.</summary>
     public bool Process(KeyInput key, List<KeyEvent> output)
     {
@@ -43,6 +45,16 @@ internal sealed class KeyRemapper(Settings settings)
         }
 
         TrackModifiers(key);
+
+        if (Settings.BrightnessKeys && !key.Extended && key.Vk is 0x70 or 0x71 && _cmdHeld == 0)
+        {
+            if (key.Down)
+            {
+                OnBrightness?.Invoke(key.Vk == 0x71 ? 1 : -1);
+            }
+
+            return true;
+        }
 
         if (Settings.MediaKeys && !key.Extended && MediaKeyFor(key.Vk) is ushort media && _cmdHeld == 0)
         {

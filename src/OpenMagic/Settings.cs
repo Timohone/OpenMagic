@@ -26,6 +26,7 @@ public sealed class Settings
     public PhysicalLayout Layout { get; set; } = PhysicalLayout.Iso;
     public OptionLayer OptionLayer { get; set; } = OptionLayer.Off;
     public bool MediaKeys { get; set; } = true;
+    public bool BrightnessKeys { get; set; } = true;
 
     /// <summary>Warn when the trackpad battery falls to this percent. 0 turns the warning off.</summary>
     public int BatteryAlertPercent { get; set; } = 20;
@@ -38,6 +39,7 @@ public sealed class Settings
         Layout = Enum.IsDefined(Layout) ? Layout : PhysicalLayout.Iso,
         OptionLayer = Enum.IsDefined(OptionLayer) ? OptionLayer : OptionLayer.Off,
         MediaKeys = MediaKeys,
+        BrightnessKeys = BrightnessKeys,
         BatteryAlertPercent = Math.Clamp(BatteryAlertPercent, 0, 50),
     };
 }
@@ -50,4 +52,5 @@ public enum OptionLayer
     German,
     French,
     Spanish,
+    Italian,
 }

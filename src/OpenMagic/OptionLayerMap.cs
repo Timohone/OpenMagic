@@ -26,7 +26,7 @@ internal static class OptionLayerMap
             return false;
         }
 
-        if (layer is OptionLayer.French or OptionLayer.Spanish)
+        if (layer is OptionLayer.French or OptionLayer.Spanish or OptionLayer.Italian)
         {
             return TryGetRomance(layer, scan, shift, out value);
         }
@@ -59,8 +59,6 @@ internal static class OptionLayerMap
             (OptionLayer.French, 0x06, true) => '[',
             (OptionLayer.French, 0x0C, false) => '}',
             (OptionLayer.French, 0x0C, true) => ']',
-            (OptionLayer.French, 0x0B, false) => '@',
-            (OptionLayer.French, Key3, false) => '#',
             (OptionLayer.French, KeyL, true) => '|',
             (OptionLayer.Spanish, 0x03, false) => '@',
             (OptionLayer.Spanish, Key3, false) => '#',
@@ -70,6 +68,11 @@ internal static class OptionLayerMap
             (OptionLayer.Spanish, 0x1B, false) => ']',
             (OptionLayer.Spanish, 0x1A, true) => '{',
             (OptionLayer.Spanish, 0x1B, true) => '}',
+            (OptionLayer.Italian, 0x27, false) => '@',
+            (OptionLayer.Italian, 0x1A, false) => '[',
+            (OptionLayer.Italian, 0x1B, false) => ']',
+            (OptionLayer.Italian, 0x1A, true) => '{',
+            (OptionLayer.Italian, 0x1B, true) => '}',
             (_, KeyE, false) => '€',
             _ => '\0',
         };

@@ -81,6 +81,15 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void F2_raises_brightness()
+    {
+        int received = 0;
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi }) { OnBrightness = d => received = d };
+        Assert.True(map.Process(Key(0x71, true), []));
+        Assert.Equal(1, received);
+    }
+
+    [Fact]
     public void F12_becomes_volume_up()
     {
         var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi });
