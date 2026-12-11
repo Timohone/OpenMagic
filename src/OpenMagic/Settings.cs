@@ -27,6 +27,7 @@ public sealed class Settings
     public OptionLayer OptionLayer { get; set; } = OptionLayer.Off;
     public bool MediaKeys { get; set; } = true;
     public bool BrightnessKeys { get; set; } = true;
+    public bool MacFunctionKeys { get; set; } = true;
 
     /// <summary>Warn when the trackpad battery falls to this percent. 0 turns the warning off.</summary>
     public int BatteryAlertPercent { get; set; } = 20;
@@ -40,6 +41,7 @@ public sealed class Settings
         OptionLayer = Enum.IsDefined(OptionLayer) ? OptionLayer : OptionLayer.Off,
         MediaKeys = MediaKeys,
         BrightnessKeys = BrightnessKeys,
+        MacFunctionKeys = MacFunctionKeys,
         BatteryAlertPercent = Math.Clamp(BatteryAlertPercent, 0, 50),
     };
 }

@@ -81,6 +81,16 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void F3_opens_task_view()
+    {
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi });
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x72, true), output));
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLWin, true), output[0]);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkTab, true), output[1]);
+    }
+
+    [Fact]
     public void F2_raises_brightness()
     {
         int received = 0;

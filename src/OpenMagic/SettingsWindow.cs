@@ -85,6 +85,7 @@ internal sealed class SettingsWindow : Window
                 ("JIS (Japanese)", PhysicalLayout.Jis))),
             Row("Media keys on F7–F12", "Previous, play/pause, next, mute, volume down and up", Toggle(_settings.MediaKeys, on => _settings.MediaKeys = on, save: true)),
             Row("Brightness keys on F1/F2", "Change monitor brightness (needs DDC/CI support)", Toggle(_settings.BrightnessKeys, on => _settings.BrightnessKeys = on, save: true)),
+            Row("Mac functions on F3–F6", "Task view, search, voice typing, notifications", Toggle(_settings.MacFunctionKeys, on => _settings.MacFunctionKeys = on, save: true)),
             Row("Option key characters", "Type @ [ ] { } | \\ ~ with Option like on a Mac", Combo(_settings.OptionLayer, v => _settings.OptionLayer = v,
                 ("Off", OptionLayer.Off),
                 ("German (Switzerland)", OptionLayer.GermanSwitzerland),

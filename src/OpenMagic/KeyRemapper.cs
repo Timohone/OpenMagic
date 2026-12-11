@@ -56,6 +56,21 @@ internal sealed class KeyRemapper(Settings settings)
             return true;
         }
 
+        if (Settings.MacFunctionKeys && !key.Extended && key.Vk is >= 0x72 and <= 0x75 && _cmdHeld == 0)
+        {
+            if (key.Down)
+            {
+                // F3 Task view, F4 Search, F5 Voice typing, F6 Notifications
+                ushort target = key.Vk switch { 0x72 => VkTab, 0x73 => VkS, 0x74 => 0x48, _ => 0x4E };
+                output.Add(new KeyEvent(VkLWin, true));
+                output.Add(new KeyEvent(target, true));
+                output.Add(new KeyEvent(target, false));
+                output.Add(new KeyEvent(VkLWin, false));
+            }
+
+            return true;
+        }
+
         if (Settings.MediaKeys && !key.Extended && MediaKeyFor(key.Vk) is ushort media && _cmdHeld == 0)
         {
             output.Add(new KeyEvent(media, key.Down));

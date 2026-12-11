@@ -15,6 +15,7 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 | Wired USB and Bluetooth | ✅ (via the trackpad driver below; keyboard is a standard HID device) |
 | High DPI (PerMonitorV2) | ✅ |
 | Trackpad battery level and low-battery alert (via the driver) | ✅ |
+| F3–F6 as Task view, Search, Voice typing (Win+H), Notifications | ✅ (toggle in settings) |
 | F7–F12 as media keys (previous, play, next, mute, volume) and F1/F2 monitor brightness via DDC/CI | ✅ (toggle in settings; Fn is not visible to Windows over USB) |
 | Option key characters: German (CH/DE) | ✅ |
 | Option key characters: French, Spanish, Italian | 🧪 experimental, unverified on real hardware (@ # keys of French/Italian not covered) |
