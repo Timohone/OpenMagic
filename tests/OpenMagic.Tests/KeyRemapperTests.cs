@@ -81,6 +81,15 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void F12_becomes_volume_up()
+    {
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi });
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x7B, true), output));
+        Assert.Equal(new KeyEvent(0xAF, true), Assert.Single(output));
+    }
+
+    [Fact]
     public void Option_2_types_at_sign_on_spanish_layer()
     {
         var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.Spanish, Layout = PhysicalLayout.Ansi });

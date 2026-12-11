@@ -44,6 +44,12 @@ internal sealed class KeyRemapper(Settings settings)
 
         TrackModifiers(key);
 
+        if (Settings.MediaKeys && !key.Extended && MediaKeyFor(key.Vk) is ushort media && _cmdHeld == 0)
+        {
+            output.Add(new KeyEvent(media, key.Down));
+            return true;
+        }
+
         if (key.Scan == ScanFakeCtrlFromAltGr)
         {
             return false;
@@ -66,6 +72,18 @@ internal sealed class KeyRemapper(Settings settings)
             _ => false,
         };
     }
+
+    // The Magic Keyboard sends plain F7-F12 over USB; map them to the Mac media row.
+    private static ushort? MediaKeyFor(ushort vk) => vk switch
+    {
+        0x76 => 0xB1,
+        0x77 => 0xB3,
+        0x78 => 0xB0,
+        0x79 => 0xAD,
+        0x7A => 0xAE,
+        0x7B => 0xAF,
+        _ => null,
+    };
 
     private bool OptionCharacter(KeyInput key, List<KeyEvent> output)
     {

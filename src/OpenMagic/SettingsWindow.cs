@@ -83,6 +83,7 @@ internal sealed class SettingsWindow : Window
                 ("ISO (DE, CH, FR, UK, ...)", PhysicalLayout.Iso),
                 ("ANSI (US)", PhysicalLayout.Ansi),
                 ("JIS (Japanese)", PhysicalLayout.Jis))),
+            Row("Media keys on F7–F12", "Previous, play/pause, next, mute, volume down and up", Toggle(_settings.MediaKeys, on => _settings.MediaKeys = on, save: true)),
             Row("Option key characters", "Type @ [ ] { } | \\ ~ with Option like on a Mac", Combo(_settings.OptionLayer, v => _settings.OptionLayer = v,
                 ("Off", OptionLayer.Off),
                 ("German (Switzerland)", OptionLayer.GermanSwitzerland),
