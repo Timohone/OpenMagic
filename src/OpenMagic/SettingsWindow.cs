@@ -104,6 +104,11 @@ internal sealed class SettingsWindow : Window
             trackpadRows.Add(Row(label, null, Toggle(TrackpadSettings.Get(key), on => TrackpadSettings.Set(key, on), save: false)));
         }
 
+        if (TrackpadClick.IsDriverInstalled)
+        {
+            trackpadRows.Add(Row("Click feel", "Silent is much quieter. Off: the pad no longer clicks, use tap to click. Asks for admin rights", ClickCombo(TrackpadClick.Read())));
+        }
+
         stack.Children.Add(Heading("Trackpad"));
         stack.Children.Add(Card([.. trackpadRows]));
 
@@ -204,6 +209,45 @@ internal sealed class SettingsWindow : Window
             }
         };
         return toggle;
+    }
+
+    private static readonly (string Text, ClickFeel Value)[] ClickOptions =
+    [
+        ("Silent", ClickFeel.Silent),
+        ("Light", ClickFeel.Light),
+        ("Medium", ClickFeel.Medium),
+        ("Firm (loud)", ClickFeel.Firm),
+        ("Off (tap to click only)", ClickFeel.Off),
+    ];
+
+    private static ComboBox ClickCombo(ClickFeel? current)
+    {
+        var combo = new ComboBox { MinWidth = 230 };
+        foreach (var (text, _) in ClickOptions)
+        {
+            combo.Items.Add(text);
+        }
+
+        int Index(ClickFeel? feel) => Array.FindIndex(ClickOptions, o => o.Value == feel);
+        int applied = Index(current);
+        combo.SelectedIndex = applied;
+        bool busy = false;
+        combo.SelectionChanged += async (_, _) =>
+        {
+            if (busy || combo.SelectedIndex < 0 || combo.SelectedIndex == applied)
+            {
+                return;
+            }
+
+            busy = true;
+            combo.IsEnabled = false;
+            bool ok = await TrackpadClick.ChangeAsync(ClickOptions[combo.SelectedIndex].Value);
+            applied = ok ? combo.SelectedIndex : applied;
+            combo.SelectedIndex = applied;
+            combo.IsEnabled = true;
+            busy = false;
+        };
+        return combo;
     }
 
     private ComboBox Combo<T>(T current, Action<T> apply, params (string Text, T Value)[] options)
