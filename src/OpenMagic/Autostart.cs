@@ -18,7 +18,7 @@ internal static class Autostart
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled)
         {
-            key.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
+            key.SetValue(ValueName, $"\"{Environment.ProcessPath}\" --tray");
         }
         else
         {

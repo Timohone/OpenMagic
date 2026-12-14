@@ -72,6 +72,16 @@ internal sealed class KeyboardHook : IDisposable
         for (int i = 0; i < events.Count; i++)
         {
             var e = events[i];
+            if (e.Unicode != 0)
+            {
+                inputs[i] = new Native.Input
+                {
+                    Type = 1,
+                    Ki = new Native.KeybdInput { Vk = 0, Scan = e.Unicode, Flags = Native.KeyeventfUnicode | (e.Down ? 0u : Native.KeyeventfKeyUp), ExtraInfo = Native.InjectionMarker },
+                };
+                continue;
+            }
+
             uint flags = e.Down ? 0u : Native.KeyeventfKeyUp;
             if (e.Extended)
             {

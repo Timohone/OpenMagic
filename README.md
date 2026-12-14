@@ -7,16 +7,21 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 
 | Feature | Status |
 |---|---|
-| Cmd = Ctrl, Ctrl = Win, macOS-style shortcuts (Cmd+Tab, Cmd+Q, Cmd+Space, Cmd+arrows, Option+arrows/backspace) | ✅ |
+| Cmd = Ctrl and macOS-style shortcuts (Cmd+Tab, Cmd+Q, Cmd+Space, Cmd+arrows, Option+arrows/backspace) | ✅ |
 | Windows key order (swap Cmd/Option) | ✅ |
 | Physical layouts: ANSI, ISO (DE, CH, FR, UK, ...), JIS. Language layouts come from Windows itself | ✅ |
 | Trackpad options: natural scrolling, tap to click, two-finger right click, tap and drag, pinch zoom, corner right click | ✅ |
 | Start with Windows, tray icon, per-user settings | ✅ |
 | Wired USB and Bluetooth | ✅ (via the trackpad driver below; keyboard is a standard HID device) |
 | High DPI (PerMonitorV2) | ✅ |
-| Battery level and low-battery alerts | 🚧 planned |
-| Fn row (brightness, media, volume) | 🚧 planned, depends on the keyboard model |
-| Three-finger drag, haptic strength | 🚧 planned (haptics are available in the driver's control panel) |
+| Trackpad battery level and low-battery alert (via the driver) | ✅ |
+| F3–F6 as Task view, Search, Voice typing (Win+H), Notifications | ✅ (toggle in settings) |
+| F7–F12 as media keys (previous, play, next, mute, volume) and F1/F2 monitor brightness via DDC/CI | ✅ (toggle in settings; Fn is not visible to Windows over USB) |
+| Option key characters: German (CH/DE) | ✅ |
+| Option key characters: French, Spanish, Italian | 🧪 experimental, unverified on real hardware (@ # keys of French/Italian not covered) |
+| Three-finger window drag | ❌ not planned (swipe gestures come from the driver) |
+| Keyboard battery | ❌ not exposed by the driver |
+| Code signing | ❌ releases are unsigned; verify with the attestation instead, SmartScreen may warn |
 
 ## Requirements
 

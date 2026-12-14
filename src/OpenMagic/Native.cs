@@ -6,7 +6,7 @@ internal static partial class Native
 {
     public const int WhKeyboardLl = 13;
     public const int WmKeyDown = 0x0100, WmKeyUp = 0x0101, WmSysKeyDown = 0x0104, WmSysKeyUp = 0x0105;
-    public const uint KeyeventfExtendedKey = 0x1, KeyeventfKeyUp = 0x2, KeyeventfScancode = 0x8;
+    public const uint KeyeventfExtendedKey = 0x1, KeyeventfKeyUp = 0x2, KeyeventfUnicode = 0x4, KeyeventfScancode = 0x8;
     public const uint LlkhfExtended = 0x01, LlkhfInjected = 0x10;
 
     /// <summary>Marker placed in dwExtraInfo so our own injected keys are never processed twice.</summary>
@@ -52,4 +52,14 @@ internal static partial class Native
 
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
     public static partial nint GetModuleHandleW(string? lpModuleName);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    public static partial Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
+        string fileName, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool DeviceIoControl(
+        Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, nint inBuffer, uint inSize,
+        ref uint outBuffer, uint outSize, out uint bytesReturned, nint overlapped);
 }

@@ -18,6 +18,14 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void Ctrl_is_left_alone_so_the_start_menu_never_opens()
+    {
+        var (map, output) = Create();
+        Assert.False(map.Process(Key(KeyRemapper.VkLControl, true), output));
+        Assert.Empty(output);
+    }
+
+    [Fact]
     public void Disabled_passes_everything_through()
     {
         var map = new KeyRemapper(new Settings { Enabled = false });
@@ -59,6 +67,99 @@ public class KeyRemapperTests
         map.Process(Key(KeyRemapper.VkLWin, true), []);
         map.Process(Key(KeyRemapper.VkLeft, true), []);
         Assert.True(map.Process(Key(KeyRemapper.VkLeft, false), []));
+    }
+
+    [Fact]
+    public void Option_G_types_at_sign_on_swiss_layer()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.GermanSwitzerland, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x47, true, scan: 0x22), output));
+        Assert.Contains(output, e => e.Unicode == '@' && e.Down);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLMenu, true), output[^1]);
+    }
+
+    [Fact]
+    public void F3_opens_task_view()
+    {
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi });
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x72, true), output));
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLWin, true), output[0]);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkTab, true), output[1]);
+    }
+
+    [Fact]
+    public void F2_raises_brightness()
+    {
+        int received = 0;
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi }) { OnBrightness = d => received = d };
+        Assert.True(map.Process(Key(0x71, true), []));
+        Assert.Equal(1, received);
+    }
+
+    [Fact]
+    public void F12_becomes_volume_up()
+    {
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi });
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x7B, true), output));
+        Assert.Equal(new KeyEvent(0xAF, true), Assert.Single(output));
+    }
+
+    [Fact]
+    public void Option_2_types_at_sign_on_spanish_layer()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.Spanish, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x32, true, scan: 0x03), output));
+        Assert.Contains(output, e => e.Unicode == '@' && e.Down);
+    }
+
+    [Fact]
+    public void Option_Shift_7_types_backslash()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.German, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        map.Process(Key(KeyRemapper.VkLShift, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x37, true, scan: 0x08), output));
+        Assert.Contains(output, e => e.Unicode == '\\');
+    }
+
+    [Fact]
+    public void Key_repeat_of_Cmd_does_not_leave_it_stuck()
+    {
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLWin, false), []);
+        var output = new List<KeyEvent>();
+        Assert.False(map.Process(Key(KeyRemapper.VkLeft, true), output));
+    }
+
+    [Fact]
+    public void Battery_alert_fires_once_and_rearms_after_charging()
+    {
+        var alert = new BatteryAlert();
+        Assert.False(alert.ShouldAlert(50, 20));
+        Assert.True(alert.ShouldAlert(19, 20));
+        Assert.False(alert.ShouldAlert(18, 20));
+        Assert.False(alert.ShouldAlert(23, 20));
+        Assert.False(alert.ShouldAlert(60, 20));
+        Assert.True(alert.ShouldAlert(15, 20));
+        Assert.False(alert.ShouldAlert(null, 20));
+        Assert.False(new BatteryAlert().ShouldAlert(5, 0));
+    }
+
+    [Fact]
+    public void Battery_values_above_100_are_rejected()
+    {
+        Assert.Equal(80, BatteryReader.Normalize(80));
+        Assert.Null(BatteryReader.Normalize(255));
     }
 
     [Fact]
