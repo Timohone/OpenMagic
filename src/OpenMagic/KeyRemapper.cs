@@ -14,7 +14,7 @@ internal sealed class KeyRemapper(Settings settings)
     public const ushort VkBack = 0x08, VkTab = 0x09, VkShift = 0x10,
         VkSpace = 0x20, VkEnd = 0x23, VkHome = 0x24, VkLeft = 0x25, VkUp = 0x26, VkRight = 0x27, VkDown = 0x28,
         VkEscape = 0x1B, VkSnapshot = 0x2C, VkDelete = 0x2E, Vk3 = 0x33, Vk4 = 0x34, Vk5 = 0x35,
-        VkF = 0x46, VkH = 0x48, VkM = 0x4D, VkQ = 0x51, VkS = 0x53, VkLWin = 0x5B, VkRWin = 0x5C, VkF4 = 0x73, VkF11 = 0x7A,
+        VkF = 0x46, VkH = 0x48, VkM = 0x4D, VkQ = 0x51, VkS = 0x53, VkLWin = 0x5B, VkRWin = 0x5C, VkF4 = 0x73, VkF11 = 0x7A, VkMask = 0xE8,
         VkLShift = 0xA0, VkRShift = 0xA1,
         VkLControl = 0xA2, VkRControl = 0xA3, VkLMenu = 0xA4, VkRMenu = 0xA5;
 
@@ -160,6 +160,7 @@ internal sealed class KeyRemapper(Settings settings)
         output.Add(new KeyEvent(0, true, Unicode: value));
         output.Add(new KeyEvent(0, false, Unicode: value));
         output.Add(new KeyEvent(VkLMenu, true));
+        output.AddRange(Mask);
         _swallowed.Add(key.Vk);
         return true;
     }
@@ -344,6 +345,7 @@ internal sealed class KeyRemapper(Settings settings)
         }
 
         list.Add(new KeyEvent(VkLControl, true));
+        list.AddRange(Mask);
         return [.. list];
     }
 
@@ -386,12 +388,19 @@ internal sealed class KeyRemapper(Settings settings)
         output.AddRange(Tap(key.Vk, ext));
         output.Add(new KeyEvent(VkLControl, false));
         output.Add(new KeyEvent(VkLMenu, true));
+        output.AddRange(Mask);
         _swallowed.Add(key.Vk);
         return true;
     }
 
+    /// <summary>
+    /// An unassigned key tapped after modifiers are pressed again, so Windows never sees a bare
+    /// Ctrl+Shift or Alt+Shift chord on release (those switch the keyboard layout or input language).
+    /// </summary>
+    internal static readonly KeyEvent[] Mask = [new(VkMask, true), new(VkMask, false)];
+
     private static KeyEvent[] WithoutCtrl(KeyEvent[] keys) =>
-        [new KeyEvent(VkLControl, false), .. keys, new KeyEvent(VkLControl, true)];
+        [new KeyEvent(VkLControl, false), .. keys, new KeyEvent(VkLControl, true), .. Mask];
 
     private static KeyEvent[] Tap(ushort vk, bool extended = false) =>
         [new KeyEvent(vk, true, extended), new KeyEvent(vk, false, extended)];
