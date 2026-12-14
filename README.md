@@ -13,6 +13,7 @@ A free alternative to Magic Utilities. MIT licensed, no network access, no telem
 | Windows key order (swap Cmd/Option) | ✅ |
 | Physical layouts: ANSI, ISO (DE, CH, FR, UK, ...), JIS. Language layouts come from Windows itself | ✅ |
 | Trackpad options: natural scrolling, tap to click, two-finger right click, tap and drag, pinch zoom, corner right click | ✅ |
+| Trackpad click feel: Silent, Light, Medium, Firm, Off (via the driver, asks for admin rights once per change) | ✅ |
 | Start with Windows, tray icon, per-user settings | ✅ |
 | Wired USB and Bluetooth | ✅ (via the trackpad driver below; keyboard is a standard HID device) |
 | High DPI (PerMonitorV2) | ✅ |
