@@ -163,6 +163,59 @@ public class KeyRemapperTests
     }
 
     [Fact]
+    public void Keyboard_battery_accepts_only_magic_keyboards()
+    {
+        Assert.True(KeyboardBattery.IsMagicKeyboard(0x05AC, 0x0267));
+        Assert.True(KeyboardBattery.IsMagicKeyboard(0x004C, 0x029C));
+        Assert.False(KeyboardBattery.IsMagicKeyboard(0x05AC, 0x0265));
+        Assert.False(KeyboardBattery.IsMagicKeyboard(0x046D, 0x0267));
+    }
+
+    [Fact]
+    public void Keyboard_battery_values_are_converted_to_percent()
+    {
+        Assert.Equal(64, KeyboardBattery.ToPercent(0x85, 0x65, 64, 0, 255));
+        Assert.Null(KeyboardBattery.ToPercent(0x85, 0x65, 200, 0, 255));
+        Assert.Equal(50, KeyboardBattery.ToPercent(0x06, 0x20, 127, 0, 254));
+        Assert.Null(KeyboardBattery.ToPercent(0x06, 0x20, 5, 0, 0));
+    }
+
+    [Fact]
+    public void Tray_text_lists_available_batteries()
+    {
+        Assert.Equal("OpenMagic", TrayApp.TrayText(null, null));
+        Assert.Equal("OpenMagic - Keyboard 70 %", TrayApp.TrayText(null, 70));
+        Assert.Equal("OpenMagic - Trackpad 80 %, Keyboard 70 %", TrayApp.TrayText(80, 70));
+    }
+
+    [Theory]
+    [InlineData(false, '@')]
+    [InlineData(true, '#')]
+    public void French_top_left_key_types_at_and_hash(bool shift, char expected)
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.French, Layout = PhysicalLayout.Iso });
+        if (shift)
+        {
+            map.Process(Key(KeyRemapper.VkLShift, true), []);
+        }
+
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0xE2, true, scan: 0x56), output));
+        Assert.Contains(output, e => e.Unicode == expected && e.Down);
+        Assert.True(map.Process(Key(0xE2, false, scan: 0x56), []));
+    }
+
+    [Fact]
+    public void Option_a_grave_types_hash_on_italian_layer()
+    {
+        var map = new KeyRemapper(new Settings { OptionLayer = OptionLayer.Italian, Layout = PhysicalLayout.Ansi });
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0xDE, true, scan: 0x28), output));
+        Assert.Contains(output, e => e.Unicode == '#' && e.Down);
+    }
+
+    [Fact]
     public void Invalid_settings_are_sanitized()
     {
         var s = new Settings { Style = (ModifierStyle)99, Layout = (PhysicalLayout)99 }.Sanitized();

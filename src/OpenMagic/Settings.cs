@@ -29,7 +29,7 @@ public sealed class Settings
     public bool BrightnessKeys { get; set; } = true;
     public bool MacFunctionKeys { get; set; } = true;
 
-    /// <summary>Warn when the trackpad battery falls to this percent. 0 turns the warning off.</summary>
+    /// <summary>Warn when the trackpad or keyboard battery falls to this percent. 0 turns the warning off.</summary>
     public int BatteryAlertPercent { get; set; } = 20;
 
     /// <summary>Returns a copy with every value forced into a valid range.</summary>

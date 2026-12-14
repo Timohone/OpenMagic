@@ -69,6 +69,7 @@ internal static class OptionLayerMap
             (OptionLayer.Spanish, 0x1A, true) => '{',
             (OptionLayer.Spanish, 0x1B, true) => '}',
             (OptionLayer.Italian, 0x27, false) => '@',
+            (OptionLayer.Italian, 0x28, false) => '#',
             (OptionLayer.Italian, 0x1A, false) => '[',
             (OptionLayer.Italian, 0x1B, false) => ']',
             (OptionLayer.Italian, 0x1A, true) => '{',

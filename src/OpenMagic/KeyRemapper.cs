@@ -82,6 +82,11 @@ internal sealed class KeyRemapper(Settings settings)
             return false;
         }
 
+        if (FrenchAtKey(key, output))
+        {
+            return true;
+        }
+
         if (OptionCharacter(key, output))
         {
             return true;
@@ -111,6 +116,25 @@ internal sealed class KeyRemapper(Settings settings)
         0x7B => 0xAF,
         _ => null,
     };
+
+    // On a French Mac the key left of 1 types @ and Shift types #; Windows AZERTY puts ² there.
+    private bool FrenchAtKey(KeyInput key, List<KeyEvent> output)
+    {
+        ushort topLeft = Settings.Layout == PhysicalLayout.Iso ? ScanNonUsBackslash : ScanGrave;
+        if (Settings.OptionLayer != OptionLayer.French || key.Extended || key.Scan != topLeft || _leftAltHeld || _cmdHeld > 0)
+        {
+            return false;
+        }
+
+        if (key.Down)
+        {
+            char value = _shiftHeld ? '#' : '@';
+            output.Add(new KeyEvent(0, true, Unicode: value));
+            output.Add(new KeyEvent(0, false, Unicode: value));
+        }
+
+        return true;
+    }
 
     private bool OptionCharacter(KeyInput key, List<KeyEvent> output)
     {

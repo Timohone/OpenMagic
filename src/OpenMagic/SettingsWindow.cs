@@ -108,10 +108,12 @@ internal sealed class SettingsWindow : Window
         stack.Children.Add(Card([.. trackpadRows]));
 
         var batteryText = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Text = BatteryLabel(BatteryReader.ReadTrackpad()) };
+        var keyboardBatteryText = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, Text = BatteryLabel(KeyboardBattery.Read()) };
         stack.Children.Add(Heading("Battery"));
         stack.Children.Add(Card(
             Row("Trackpad battery", "Read from the trackpad driver (USB and Bluetooth)", batteryText),
-            Row("Low battery alert", "Show a notification when the trackpad runs low", Combo(_settings.BatteryAlertPercent, v => _settings.BatteryAlertPercent = v,
+            Row("Keyboard battery", "Bluetooth only: over USB Windows cannot read the keyboard battery", keyboardBatteryText),
+            Row("Low battery alert", "Show a notification when the trackpad or keyboard runs low", Combo(_settings.BatteryAlertPercent, v => _settings.BatteryAlertPercent = v,
                 ("Off", 0), ("At 10 %", 10), ("At 20 %", 20), ("At 30 %", 30)))));
 
         stack.Children.Add(Heading("General"));
