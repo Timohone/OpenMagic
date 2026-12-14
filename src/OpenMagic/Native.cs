@@ -62,4 +62,29 @@ internal static partial class Native
     public static partial bool DeviceIoControl(
         Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, nint inBuffer, uint inSize,
         ref uint outBuffer, uint outSize, out uint bytesReturned, nint overlapped);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool LockWorkStation();
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetForegroundWindow();
+
+    [LibraryImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    public static partial int GetWindowLong(nint hwnd, int index);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool ShowWindowAsync(nint hwnd, int command);
+
+    /// <summary>Minimizes the active window if it can be minimized (never the taskbar or desktop).</summary>
+    public static void MinimizeForeground()
+    {
+        const int GwlStyle = -16, WsMinimizeBox = 0x00020000, SwMinimize = 6;
+        nint hwnd = GetForegroundWindow();
+        if (hwnd != 0 && (GetWindowLong(hwnd, GwlStyle) & WsMinimizeBox) != 0)
+        {
+            ShowWindowAsync(hwnd, SwMinimize);
+        }
+    }
 }

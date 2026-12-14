@@ -215,6 +215,75 @@ public class KeyRemapperTests
         Assert.Contains(output, e => e.Unicode == '#' && e.Down);
     }
 
+    private static List<KeyEvent> CmdShift(ushort vk)
+    {
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLShift, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(vk, true), output));
+        Assert.True(map.Process(Key(vk, false), []));
+        return output;
+    }
+
+    [Fact]
+    public void Cmd_Shift_3_takes_a_full_screenshot()
+    {
+        var output = CmdShift(0x33);
+        Assert.Equal(
+            [new(KeyRemapper.VkLControl, false), new(KeyRemapper.VkLShift, false), new(KeyRemapper.VkLWin, true, true),
+             new(0x2C, true, true), new(0x2C, false, true), new(KeyRemapper.VkLWin, false, true),
+             new(KeyRemapper.VkLShift, true), new(KeyRemapper.VkLControl, true)],
+            output);
+    }
+
+    [Theory]
+    [InlineData(0x34)]
+    [InlineData(0x35)]
+    public void Cmd_Shift_4_and_5_open_the_snipping_tool(ushort vk)
+    {
+        var output = CmdShift(vk);
+        int win = output.IndexOf(new KeyEvent(KeyRemapper.VkLWin, true, true));
+        Assert.True(win >= 0);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLShift, true), output[win + 1]);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkS, true), output[win + 2]);
+        Assert.DoesNotContain(new KeyEvent(KeyRemapper.VkLControl, true), output.Take(win));
+    }
+
+    [Fact]
+    public void Cmd_M_minimizes_and_Cmd_Ctrl_Q_locks()
+    {
+        int minimized = 0, locked = 0;
+        var map = new KeyRemapper(new Settings { Layout = PhysicalLayout.Ansi }) { OnMinimize = () => minimized++, OnLock = () => locked++ };
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        Assert.True(map.Process(Key(0x4D, true), []));
+        map.Process(Key(KeyRemapper.VkLControl, true), []);
+        Assert.True(map.Process(Key(KeyRemapper.VkQ, true), []));
+        Assert.Equal((1, 1), (minimized, locked));
+    }
+
+    [Fact]
+    public void Cmd_Option_Escape_opens_task_manager()
+    {
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLMenu, true), []);
+        var output = new List<KeyEvent>();
+        Assert.True(map.Process(Key(0x1B, true), output));
+        Assert.Contains(new KeyEvent(KeyRemapper.VkLMenu, false), output);
+        int esc = output.IndexOf(new KeyEvent(0x1B, true));
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLShift, true), output[esc - 1]);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLControl, true), output[esc - 2]);
+    }
+
+    [Fact]
+    public void Plain_Cmd_3_stays_Ctrl_3()
+    {
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        Assert.False(map.Process(Key(0x33, true), []));
+    }
+
     [Fact]
     public void Invalid_settings_are_sanitized()
     {

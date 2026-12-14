@@ -18,7 +18,12 @@ internal sealed class TrayApp : IDisposable
 
     public TrayApp(bool showWindow)
     {
-        _hook = new KeyboardHook(new KeyRemapper(_settings) { OnBrightness = Brightness.Change });
+        _hook = new KeyboardHook(new KeyRemapper(_settings)
+        {
+            OnBrightness = Brightness.Change,
+            OnMinimize = Native.MinimizeForeground,
+            OnLock = () => Native.LockWorkStation(),
+        });
 
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Open OpenMagic", null, (_, _) => ShowSettings());
