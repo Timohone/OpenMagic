@@ -77,7 +77,8 @@ public class KeyRemapperTests
         var output = new List<KeyEvent>();
         Assert.True(map.Process(Key(0x47, true, scan: 0x22), output));
         Assert.Contains(output, e => e.Unicode == '@' && e.Down);
-        Assert.Equal(new KeyEvent(KeyRemapper.VkLMenu, true), output[^1]);
+        Assert.Equal(new KeyEvent(KeyRemapper.VkLMenu, true), output[^3]);
+        Assert.Equal(KeyRemapper.Mask, output[^2..]);
     }
 
     [Fact]
@@ -233,7 +234,7 @@ public class KeyRemapperTests
         Assert.Equal(
             [new(KeyRemapper.VkLControl, false), new(KeyRemapper.VkLShift, false), new(KeyRemapper.VkLWin, true, true),
              new(0x2C, true, true), new(0x2C, false, true), new(KeyRemapper.VkLWin, false, true),
-             new(KeyRemapper.VkLShift, true), new(KeyRemapper.VkLControl, true)],
+             new(KeyRemapper.VkLShift, true), new(KeyRemapper.VkLControl, true), .. KeyRemapper.Mask],
             output);
     }
 
@@ -274,6 +275,26 @@ public class KeyRemapperTests
         int esc = output.IndexOf(new KeyEvent(0x1B, true));
         Assert.Equal(new KeyEvent(KeyRemapper.VkLShift, true), output[esc - 1]);
         Assert.Equal(new KeyEvent(KeyRemapper.VkLControl, true), output[esc - 2]);
+    }
+
+    [Fact]
+    public void Re_pressed_modifiers_are_masked_so_windows_never_switches_layout()
+    {
+        // Cmd+Shift+Left (select to line start) re-presses Ctrl while Shift is held.
+        var (map, _) = Create();
+        map.Process(Key(KeyRemapper.VkLWin, true), []);
+        map.Process(Key(KeyRemapper.VkLShift, true), []);
+        var output = new List<KeyEvent>();
+        map.Process(Key(KeyRemapper.VkLeft, true, ext: true), output);
+        Assert.Equal(KeyRemapper.Mask, output[^2..]);
+
+        // Option+Shift+7 re-presses Alt while Shift is held.
+        var option = new KeyRemapper(new Settings { OptionLayer = OptionLayer.German, Layout = PhysicalLayout.Ansi });
+        option.Process(Key(KeyRemapper.VkLMenu, true), []);
+        option.Process(Key(KeyRemapper.VkLShift, true), []);
+        output.Clear();
+        option.Process(Key(0x37, true, scan: 0x08), output);
+        Assert.Equal(KeyRemapper.Mask, output[^2..]);
     }
 
     [Fact]
