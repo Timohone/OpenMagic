@@ -11,7 +11,8 @@ internal sealed class TrayApp : IDisposable
     private readonly KeyboardHook _hook;
     private readonly Forms.NotifyIcon _tray;
     private readonly Drawing.Icon _icon = AppIcon.Create(32);
-    private readonly BatteryAlert _alert = new();
+    private readonly BatteryAlert _trackpadAlert = new();
+    private readonly BatteryAlert _keyboardAlert = new();
     private readonly DispatcherTimer _timer;
     private SettingsWindow? _window;
 
@@ -54,11 +55,34 @@ internal sealed class TrayApp : IDisposable
 
     private void CheckBattery()
     {
-        int? level = BatteryReader.ReadTrackpad();
-        _tray.Text = level is int v ? $"OpenMagic - Trackpad {v} %" : "OpenMagic";
-        if (_alert.ShouldAlert(level, _settings.BatteryAlertPercent))
+        int? trackpad = BatteryReader.ReadTrackpad();
+        int? keyboard = KeyboardBattery.Read();
+        _tray.Text = TrayText(trackpad, keyboard);
+        Warn(_trackpadAlert, trackpad, "Trackpad");
+        Warn(_keyboardAlert, keyboard, "Keyboard");
+    }
+
+    internal static string TrayText(int? trackpad, int? keyboard)
+    {
+        var parts = new List<string>();
+        if (trackpad is int t)
         {
-            _tray.ShowBalloonTip(5000, "Trackpad battery low", $"{level} % left. Time to charge.", Forms.ToolTipIcon.Warning);
+            parts.Add($"Trackpad {t} %");
+        }
+
+        if (keyboard is int k)
+        {
+            parts.Add($"Keyboard {k} %");
+        }
+
+        return parts.Count == 0 ? "OpenMagic" : $"OpenMagic - {string.Join(", ", parts)}";
+    }
+
+    private void Warn(BatteryAlert alert, int? level, string device)
+    {
+        if (alert.ShouldAlert(level, _settings.BatteryAlertPercent))
+        {
+            _tray.ShowBalloonTip(5000, $"{device} battery low", $"{level} % left. Time to charge.", Forms.ToolTipIcon.Warning);
         }
     }
 
