@@ -13,6 +13,11 @@ internal static class Program
             return TrackpadClick.ApplyElevated(args[1]);
         }
 
+        // Elevation tools may drop the arguments; the request file then says what to do.
+        if (TrackpadClick.TakeRequest() is string preset)
+        {
+            return TrackpadClick.ApplyElevated(preset);
+        }
         using var mutex = new Mutex(initiallyOwned: true, @"Local\OpenMagic.SingleInstance", out bool isNew);
         if (!isNew)
         {

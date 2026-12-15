@@ -246,6 +246,12 @@ internal sealed class SettingsWindow : Window
             combo.SelectedIndex = applied;
             combo.IsEnabled = true;
             busy = false;
+            if (!ok)
+            {
+                MessageBox.Show(
+                    "The click feel was not changed. The admin request was cancelled, is still waiting for approval, or did not reach the trackpad driver.",
+                    "OpenMagic", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         };
         return combo;
     }

@@ -11,7 +11,7 @@ Please report vulnerabilities privately via GitHub:
 - **No key logging.** The keyboard hook only handles key codes in memory and never stores or logs them.
 - **No admin rights.** The app runs as a normal user (`asInvoker`) and only writes to
   `%APPDATA%\OpenMagic` and `HKCU`. Exception: changing the trackpad click feel starts OpenMagic once
-  elevated (UAC) with a fixed preset name; that process only writes the three click values of the
+  elevated (UAC) with a fixed preset name (also passed in a request file valid for five minutes, as elevation tools may drop arguments); that process only writes the three click values of the
   trackpad driver in HKLM, asks the driver to reload them, and exits.
 - **Battery only.** The keyboard battery reader opens only Magic Keyboard HID collections and requests only battery reports; it never reads key input.
 - **Fail-open.** If remapping throws, the original key is passed through unchanged.
