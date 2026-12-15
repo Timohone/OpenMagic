@@ -17,6 +17,14 @@ public class TrackpadClickTests
     }
 
     [Fact]
+    public void Click_requests_expire()
+    {
+        var now = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        Assert.True(TrackpadClick.IsFresh(now.AddSeconds(-30), now));
+        Assert.False(TrackpadClick.IsFresh(now.AddMinutes(-6), now));
+        Assert.False(TrackpadClick.IsFresh(now.AddMinutes(1), now));
+    }
+    [Fact]
     public void Silent_keeps_only_the_low_byte()
     {
         var (_, click, release) = TrackpadClick.Values(ClickFeel.Silent);

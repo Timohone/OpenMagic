@@ -26,6 +26,10 @@ internal static class TrackpadClick
 {
     public const string Argument = "--set-click";
 
+    private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan RequestLifetime = TimeSpan.FromMinutes(5);
+    private static readonly string RequestFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenMagic", "click-request.txt");
     private const string UsbKey = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\WUDF\Services\AmtPtpDeviceUsbUm\Parameters";
     private const string BluetoothKey = @"SYSTEM\CurrentControlSet\Services\AmtPtpHidFilter\Parameters";
     private const string PipeName = "AmtPtpControlPanelUsbUmInterface";
@@ -90,27 +94,88 @@ internal static class TrackpadClick
         return FromValues(disabled, click, release);
     }
 
-    /// <summary>Asks for elevation (UAC) and applies the preset. False if cancelled or failed.</summary>
+    /// <summary>
+    /// Asks for elevation and applies the preset. True only once the driver settings really hold it: elevation
+    /// tools such as Admin By Request relaunch the program themselves, so the exit code proves nothing and the
+    /// arguments might get lost. The preset is therefore also left in a short-lived request file.
+    /// </summary>
     public static async Task<bool> ChangeAsync(ClickFeel feel)
     {
-        var start = new ProcessStartInfo(Environment.ProcessPath!, $"{Argument} {feel}") { UseShellExecute = true, Verb = "runas" };
         try
         {
-            using Process? process = Process.Start(start);
-            if (process is null)
-            {
-                return false;
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(RequestFile)!);
+            await File.WriteAllTextAsync(RequestFile, feel.ToString()).ConfigureAwait(false);
 
-            await process.WaitForExitAsync().ConfigureAwait(false);
-            return process.ExitCode == 0;
+            var start = new ProcessStartInfo(Environment.ProcessPath!, $"{Argument} {feel}") { UseShellExecute = true, Verb = "runas" };
+            using Process? process = Process.Start(start);
+            if (process is not null)
+            {
+                await process.WaitForExitAsync().ConfigureAwait(false);
+            }
         }
         catch (Win32Exception)
         {
+            // Cancelled, or an elevation tool took over and starts the program itself: the check below decides.
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
             return false;
+        }
+
+        for (var waited = Stopwatch.StartNew(); waited.Elapsed < ApplyTimeout;)
+        {
+            if (Read() == feel)
+            {
+                DeleteRequest();
+                return true;
+            }
+
+            await Task.Delay(250).ConfigureAwait(false);
+        }
+
+        return false;
+    }
+
+    /// <summary>The preset waiting to be applied, if this process is elevated and the request is recent.</summary>
+    public static string? TakeRequest()
+    {
+        if (!Environment.IsPrivilegedProcess)
+        {
+            return null;
+        }
+
+        try
+        {
+            var file = new FileInfo(RequestFile);
+            if (!file.Exists)
+            {
+                return null;
+            }
+
+            bool usable = IsFresh(file.LastWriteTimeUtc, DateTime.UtcNow) && file.Length <= 16;
+            string? preset = usable ? File.ReadAllText(RequestFile) : null;
+            file.Delete();
+            return preset;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 
+    private static void DeleteRequest()
+    {
+        try
+        {
+            File.Delete(RequestFile);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // It expires on its own.
+        }
+    }
+
+    internal static bool IsFresh(DateTime written, DateTime now) => written <= now && now - written < RequestLifetime;
     /// <summary>Runs in the elevated process: writes the preset for USB and Bluetooth and tells the driver to reload.</summary>
     public static int ApplyElevated(string? argument)
     {
