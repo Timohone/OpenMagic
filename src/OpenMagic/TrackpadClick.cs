@@ -26,7 +26,7 @@ internal static class TrackpadClick
 {
     public const string Argument = "--set-click";
 
-    private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan ApplyTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan RequestLifetime = TimeSpan.FromMinutes(5);
     private static readonly string RequestFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenMagic", "click-request.txt");
@@ -96,8 +96,8 @@ internal static class TrackpadClick
 
     /// <summary>
     /// Asks for elevation and applies the preset. True only once the driver settings really hold it: elevation
-    /// tools such as Admin By Request relaunch the program themselves, so neither the arguments nor the exit
-    /// code can be relied on. The preset is therefore also left in a short-lived request file.
+    /// tools such as Admin By Request relaunch the program themselves, so the exit code proves nothing and the
+    /// arguments might get lost. The preset is therefore also left in a short-lived request file.
     /// </summary>
     public static async Task<bool> ChangeAsync(ClickFeel feel)
     {
@@ -126,7 +126,7 @@ internal static class TrackpadClick
         {
             if (Read() == feel)
             {
-                ReloadUsb();
+                DeleteRequest();
                 return true;
             }
 
@@ -160,6 +160,18 @@ internal static class TrackpadClick
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
+        }
+    }
+
+    private static void DeleteRequest()
+    {
+        try
+        {
+            File.Delete(RequestFile);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // It expires on its own.
         }
     }
 

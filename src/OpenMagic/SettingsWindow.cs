@@ -246,7 +246,13 @@ internal sealed class SettingsWindow : Window
             combo.SelectedIndex = applied;
             combo.IsEnabled = true;
             busy = false;
-            if (!ok)
+            if (ok)
+            {
+                MessageBox.Show(
+                    "The new click feel is saved. If the trackpad feels wrong or no longer clicks, unplug it, switch it off and on again, and reconnect it.",
+                    "OpenMagic", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
             {
                 MessageBox.Show(
                     "The click feel was not changed. The admin request was cancelled, is still waiting for approval, or did not reach the trackpad driver.",
